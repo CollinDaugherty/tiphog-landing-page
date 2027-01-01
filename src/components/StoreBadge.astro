@@ -1,0 +1,21 @@
+---
+import { appStoreUrl } from '../config';
+
+interface Props {
+  small?: boolean;
+}
+
+const { small = false } = Astro.props;
+---
+
+{
+  appStoreUrl ? (
+    // Swap the text for Apple's official badge SVG from
+    // https://developer.apple.com/app-store/marketing/guidelines/ once downloaded.
+    <a class:list={['badge', { small }]} href={appStoreUrl}>
+      Download on the App Store
+    </a>
+  ) : (
+    <span class:list={['badge', 'soon', { small }]}>Coming soon to the App Store</span>
+  )
+}

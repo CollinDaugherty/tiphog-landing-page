@@ -1,0 +1,25 @@
+---
+import { site } from '../config';
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms of Service' },
+];
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© {new Date().getFullYear()} {site.owner}</span>
+    <nav>
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+      <a href={`mailto:${site.supportEmail}`}>Support</a>
+    </nav>
+  </div>
+</footer>

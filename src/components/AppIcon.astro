@@ -1,0 +1,13 @@
+---
+import { site } from '../config';
+
+interface Props {
+  size: number;
+}
+
+const { size } = Astro.props;
+---
+
+<span class="icon" style={`width: ${size}px; height: ${size}px`}>
+  {site.icon ? <img src={site.icon} alt="" width={size} height={size} /> : 'ICON'}
+</span>

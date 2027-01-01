@@ -1,0 +1,273 @@
+---
+import Base from '../layouts/Base.astro';
+import AppIcon from '../components/AppIcon.astro';
+import StoreBadge from '../components/StoreBadge.astro';
+import { site } from '../config';
+
+// Placeholders stand in until real screenshots are added to config.
+const shots = site.screenshots.length > 0 ? site.screenshots : [null, null, null];
+
+const featureIcons: Record<string, string> = {
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/>',
+  pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+};
+---
+
+<Base>
+  <main>
+    <section class="hero wrap">
+      <div class="copy">
+        <div class="name">
+          <AppIcon size={72} />
+          <span>{site.name}</span>
+        </div>
+        <h1>Log.<br />Analyze.<br /><span>Earn More.</span></h1>
+        <p class="lede">{site.description}</p>
+        <div class="get">
+          <StoreBadge />
+          <div class="meta">
+            <span>{site.priceLine}</span>
+            {
+              site.rating && (
+                <span class="rating">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFB103" aria-hidden="true">
+                    <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" />
+                  </svg>
+                  {site.rating.value.toFixed(1)} ({site.rating.count.toLocaleString('en-US')} ratings)
+                </span>
+              )
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="shots">
+        {
+          shots.slice(0, 3).map((src, i) => (
+            <div class={`shot shot-${i + 1}`}>
+              {src ? <img src={src} alt={`${site.name} screenshot ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} /> : <span>Screenshot {i + 1}</span>}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      site.showFeatures && (
+        <section class="features wrap">
+          <ul>
+            {site.features.map((f) => (
+              <li>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={featureIcons[f.icon]} />
+                <div>
+                  <strong>{f.title}</strong>
+                  <span>{f.body}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </main>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 72px 56px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .copy {
+    flex: 999 1 440px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--brand-ink);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(52px, 7vw, 80px);
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  h1 span {
+    color: var(--brand-ink);
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 460px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .get {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--faint);
+  }
+
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Screenshots: fanned on wide screens, a swipeable row on phones. */
+
+  .shots {
+    flex: 1 1 420px;
+    position: relative;
+    max-width: 440px;
+    height: 560px;
+    margin-inline: auto;
+  }
+
+  .shot {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 30px;
+    background: var(--shot-2);
+    box-shadow: 0 20px 40px rgba(16, 35, 28, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    font-size: 14px;
+  }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shot-1 {
+    z-index: 2;
+    left: 50%;
+    top: 0;
+    width: 250px;
+    height: 541px;
+    margin-left: -125px;
+    border-radius: 36px;
+    background: var(--shot-1);
+    box-shadow: 0 28px 56px rgba(16, 35, 28, 0.22);
+  }
+  .shot-2 {
+    left: 0;
+    top: 48px;
+    width: 210px;
+    height: 455px;
+    transform: rotate(-6deg);
+  }
+  .shot-3 {
+    right: 0;
+    top: 48px;
+    width: 210px;
+    height: 455px;
+    transform: rotate(6deg);
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      padding-block: 32px 24px;
+      gap: 32px;
+    }
+    .copy {
+      gap: 22px;
+    }
+    .name {
+      font-size: 24px;
+    }
+    .lede {
+      font-size: 18px;
+    }
+
+    .shots {
+      flex-basis: 100%;
+      max-width: none;
+      height: auto;
+      margin-inline: -24px;
+      padding: 8px 24px 28px;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .shot,
+    .shot-1,
+    .shot-2,
+    .shot-3 {
+      position: static;
+      flex: none;
+      width: 220px;
+      height: 476px;
+      margin: 0;
+      transform: none;
+      border-radius: 30px;
+      scroll-snap-align: start;
+    }
+  }
+
+  .features {
+    padding-block: 8px 56px;
+  }
+  .features ul {
+    margin: 0;
+    padding: 40px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 32px;
+  }
+  .features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .features svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--brand-ink);
+  }
+  .features li div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .features strong {
+    font-size: 17px;
+  }
+  .features span {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--faint);
+  }
+</style>

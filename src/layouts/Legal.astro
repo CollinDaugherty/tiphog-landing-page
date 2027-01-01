@@ -1,0 +1,141 @@
+---
+import Base from './Base.astro';
+import AppIcon from '../components/AppIcon.astro';
+import StoreBadge from '../components/StoreBadge.astro';
+import { site } from '../config';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    updated: string;
+  };
+}
+
+const { title, updated } = Astro.props.frontmatter;
+---
+
+<Base title={`${title} · ${site.name}`}>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <AppIcon size={36} />
+        {site.name}
+      </a>
+      <StoreBadge small />
+    </div>
+  </header>
+
+  <main class="legal">
+    <h1>{title}</h1>
+    <p class="updated">Last updated {updated}</p>
+    <slot />
+  </main>
+</Base>
+
+<style>
+  .legal {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(36px, 5vw, 48px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .updated {
+    margin: 10px 0 36px;
+    font-size: 15px;
+    color: var(--faint);
+  }
+
+  .legal :global(h2) {
+    margin: 36px 0 12px;
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .legal :global(p) {
+    margin: 0 0 12px;
+  }
+
+  .legal :global(.summary) {
+    background: var(--tint);
+    border-radius: 18px;
+    padding: 24px 28px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .legal :global(.summary h2) {
+    margin: 0 0 14px;
+    font-size: 19px;
+  }
+  .legal :global(.summary ul) {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legal :global(table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .legal :global(th) {
+    text-align: left;
+    padding: 12px 20px;
+    font-size: 14px;
+    color: var(--faint);
+    border-bottom: 1px solid var(--line);
+  }
+  .legal :global(td) {
+    padding: 16px 20px;
+    vertical-align: top;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  .legal :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+  .legal :global(td:first-child) {
+    width: 180px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  @media (max-width: 560px) {
+    .legal :global(td),
+    .legal :global(th) {
+      display: block;
+      width: auto;
+      border-bottom: 0;
+      padding: 0 16px;
+    }
+    .legal :global(td:first-child) {
+      width: auto;
+      padding-top: 14px;
+    }
+    .legal :global(td:last-child) {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .legal :global(thead) {
+      display: none;
+    }
+  }
+</style>

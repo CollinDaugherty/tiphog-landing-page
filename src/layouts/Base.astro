@@ -23,7 +23,7 @@ const ogImage = site.ogImage ? new URL(site.ogImage, Astro.site) : null;
 ---
 
 <!doctype html>
-<html lang="en" style={edgeColor && `background: ${edgeColor}`}>
+<html lang="en" style={edgeColor && `--edge: ${edgeColor}; background: ${edgeColor}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

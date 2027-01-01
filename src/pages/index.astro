@@ -70,18 +70,35 @@ import { site } from '../config';
   .hero {
     --w: min(36vw, 450px, 58svh);
     --content: min(100% - 64px, 1120px);
-    /* The backdrop runs on behind Safari's toolbar (lvh), but the content stays in the part
-       that's visible while the toolbar is showing (svh). */
-    --toolbar: calc(100lvh - 100svh);
-    min-height: 100lvh;
+    min-height: 100svh;
     display: grid;
     grid-template: 1fr auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 40px;
-    padding: 24px calc((100% - var(--content)) / 2) calc(24px + var(--toolbar));
+    padding: 24px calc((100% - var(--content)) / 2);
     color: #fff;
   }
   /* Widened to the right so the lights, which sit at its middle, center on the car. */
   .hero :global(.backdrop) { right: calc(var(--content) / -2 - 20px); }
+
+  /* On phones and tablets, fades the backdrop into the flat color Safari shows behind the
+     status bar and toolbar, so there's no visible edge. Sits above the backdrop and its
+     grain, and below everything else. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      --solid: var(--edge);
+      --most: color-mix(in srgb, var(--edge) 74%, transparent);
+      --some: color-mix(in srgb, var(--edge) 26%, transparent);
+      --none: color-mix(in srgb, var(--edge) 0%, transparent);
+      background:
+        linear-gradient(var(--solid), var(--most) 7%, var(--some) 17%, var(--none) 28%),
+        linear-gradient(to top, var(--solid) 1%, var(--most) 6%, var(--some) 14%, var(--none) 22%);
+    }
+  }
 
   .copy { grid-area: 2 / 1; }
   h1 {
@@ -110,7 +127,7 @@ import { site } from '../config';
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 20px calc(8px + var(--toolbar));
+      padding: 18px 20px 8px;
       text-align: center;
     }
     .hero :global(.backdrop) { right: 0; }

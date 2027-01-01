@@ -40,4 +40,4 @@ What you enter is yours. See the [Privacy Policy](/privacy) for what is collecte
 
 ## Changes and contact
 
-We may update these terms. The date at the top shows the latest version. Questions? Email [support@example.com](mailto:support@example.com).
+We may update these terms. The date at the top shows the latest version. Questions? Email <a href="/privacy#changes-and-contact" data-support="address">TipHog support</a>.

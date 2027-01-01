@@ -6,7 +6,8 @@ import StoreBadge from '../components/StoreBadge.astro';
 import { site } from '../config';
 ---
 
-<Base footer={false}>
+{/* The color along the top of the backdrop. */}
+<Base footer={false} edgeColor="#218a6a">
   <main>
     <StudioBackdrop class="hero">
       <div class="copy">
@@ -59,7 +60,7 @@ import { site } from '../config';
       <nav>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms of Service</a>
-        <a href={`mailto:${site.supportEmail}`}>Support</a>
+        <a href="/privacy#changes-and-contact" data-support>Support</a>
       </nav>
     </StudioBackdrop>
   </main>
@@ -69,11 +70,14 @@ import { site } from '../config';
   .hero {
     --w: min(36vw, 450px, 58svh);
     --content: min(100% - 64px, 1120px);
-    min-height: 100svh;
+    /* The backdrop runs on behind Safari's toolbar (lvh), but the content stays in the part
+       that's visible while the toolbar is showing (svh). */
+    --toolbar: calc(100lvh - 100svh);
+    min-height: 100lvh;
     display: grid;
     grid-template: 1fr auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 40px;
-    padding: 24px calc((100% - var(--content)) / 2);
+    padding: 24px calc((100% - var(--content)) / 2) calc(24px + var(--toolbar));
     color: #fff;
   }
   /* Widened to the right so the lights, which sit at its middle, center on the car. */
@@ -106,7 +110,7 @@ import { site } from '../config';
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 20px 8px;
+      padding: 18px 20px calc(8px + var(--toolbar));
       text-align: center;
     }
     .hero :global(.backdrop) { right: 0; }

@@ -44,4 +44,4 @@ TipHog is not meant for children under 13.
 
 ## Changes and contact
 
-If this policy changes, the date at the top will change too. Questions? Email [support@example.com](mailto:support@example.com).
+If this policy changes, the date at the top will change too. Questions? Email <a href="/privacy#changes-and-contact" data-support="address">TipHog support</a>.

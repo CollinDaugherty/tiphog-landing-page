@@ -11,6 +11,9 @@ interface Props {
   };
 }
 
+// Spelled out for people without JavaScript. See the support email note in Base.astro.
+const spelledOut = site.supportEmail.replace('@', ' at ').replaceAll('.', ' dot ');
+
 const { title, updated } = Astro.props.frontmatter;
 ---
 
@@ -29,6 +32,7 @@ const { title, updated } = Astro.props.frontmatter;
     <h1>{title}</h1>
     <p class="updated">Last updated {updated}</p>
     <slot />
+    <noscript><p>Support email: {spelledOut}</p></noscript>
   </main>
 </Base>
 

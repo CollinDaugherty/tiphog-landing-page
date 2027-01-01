@@ -20,6 +20,7 @@ export const site = {
   icon: null as string | null, // e.g. '/icon.png'
   ogImage: null as string | null, // e.g. '/og-image.png' (1200x630)
 
+  // Used everywhere, including the legal pages, and hidden from simple spam bots.
   supportEmail: 'support@example.com',
   owner: '[Your name or company]',
 };

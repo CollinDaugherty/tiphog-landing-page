@@ -1,0 +1,168 @@
+---
+/**
+ * The mint photo studio sweep from the app's welcome and About screens: a wall that
+ * curves down into a floor, lit from the upper right, with paper grain.
+ *
+ * Wraps a section. If there's a <PigCar> inside, the wall meets the floor just behind
+ * its tires, wherever the layout puts it.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import grain from './images/grain.webp';
+
+interface Props extends HTMLAttributes<'div'> {
+  /** The backdrop's color. */
+  color?: string;
+}
+
+const { color = '#32C89B', style, ...rest } = Astro.props;
+---
+
+<studio-backdrop {...rest} style={[`--studio-color: ${color}`, style].filter(Boolean).join('; ')}>
+  <div class="backdrop" aria-hidden="true">
+    <div class="sweep"></div>
+    <div class="spot"></div>
+    <div class="floor"></div>
+    <div class="grain" style={`background-image: url("${grain.src}")`}></div>
+  </div>
+  <slot />
+  {/* Places the horizon before the first paint. The module script below takes over. */}
+  <script is:inline>
+    (() => {
+      const root = document.currentScript.parentElement;
+      const car = root.querySelector('pig-car');
+      if (!car) return;
+      const box = car.getBoundingClientRect();
+      const unit = box.width / 2611.4;
+      const horizon = box.bottom - root.getBoundingClientRect().top - (231.9 + 2263.9 * 0.2) * unit;
+      root.style.setProperty('--horizon', `${horizon}px`);
+      root.style.setProperty('--car', `${2263.9 * unit}px`);
+    })();
+  </script>
+</studio-backdrop>
+
+<style>
+  studio-backdrop {
+    display: block;
+    position: relative;
+    /* The car's pink glow blends with the backdrop, so they share this one stacking
+       context. Don't put another one between this element and the car. */
+    isolation: isolate;
+    /* Cuts off the coin above the section and the glow below it. */
+    overflow: hidden;
+    overflow: clip;
+    background: var(--studio-color);
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    container-type: size;
+    pointer-events: none;
+  }
+
+  .backdrop > div {
+    position: absolute;
+    inset: 0;
+    /* The width the lights are sized from. In the app it's the screen's width, with
+       the car at 80% of it. On a wide page the lights widen only part of the way. */
+    --scene: max(var(--car, 320px) * 1.25, 60cqw);
+    --floor-line: var(--horizon, 60cqh);
+  }
+
+  /* Top layer first: dark corners, the far side's shade, the light caught by the
+     curve, then the wall, curve and floor. */
+  .sweep {
+    background:
+      radial-gradient(
+        circle at calc(50% + var(--scene) * 0.05) var(--floor-line),
+        rgb(0 0 0 / 0) calc(var(--scene) * 0.45),
+        rgb(0 0 0 / 0.14) max(85cqmax, var(--scene) * 0.46)
+      ),
+      linear-gradient(to right, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.05) 40%, rgb(0 0 0 / 0)),
+      radial-gradient(
+        ellipse calc(var(--scene) * 0.7) 16cqh at calc(50% + var(--scene) * 0.04) var(--floor-line),
+        rgb(255 255 255 / 0.16),
+        rgb(255 255 255 / 0)
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--studio-color), black 15%),
+        color-mix(in oklab, var(--studio-color), black 3%) calc(var(--floor-line) - 8cqh),
+        color-mix(in oklab, var(--studio-color), white 3%) var(--floor-line),
+        var(--studio-color) calc(var(--floor-line) + 8cqh),
+        color-mix(in oklab, var(--studio-color), black 17%)
+      );
+  }
+
+  /* The main light's spot on the wall. */
+  .spot {
+    background: radial-gradient(
+      circle calc(var(--scene) * 0.95) at calc(50% + var(--scene) * 0.1)
+        calc(var(--floor-line) - var(--scene) * 0.55),
+      rgb(255 255 255 / 0.3),
+      rgb(255 255 255 / 0)
+    );
+    mix-blend-mode: soft-light;
+  }
+
+  /* The pool of light on the floor under the car. */
+  .floor {
+    background: radial-gradient(
+      ellipse calc(var(--scene) * 0.8) calc(var(--scene) * 0.24) at 50%
+        calc(var(--floor-line) + var(--scene) * 0.12),
+      rgb(255 255 255 / 0.2),
+      rgb(255 255 255 / 0)
+    );
+  }
+
+  .grain {
+    background-size: 67px 67px;
+    opacity: 0.2;
+    mix-blend-mode: overlay;
+  }
+</style>
+
+<script>
+  /** The car's box is 2611.4 icon units wide, with the tires 231.9 above its bottom. */
+  const BOX_WIDTH = 2611.4;
+  const CAR_WIDTH = 2263.9;
+  const GROUND_INSET = 231.9;
+  /** How far above the tires the wall curves into the floor, in car widths. */
+  const CURVE_LIFT = 0.2;
+
+  class StudioBackdrop extends HTMLElement {
+    private observer?: ResizeObserver;
+
+    connectedCallback() {
+      const car = this.querySelector('pig-car');
+      if (!car) return;
+      const measure = () => {
+        const box = car.getBoundingClientRect();
+        if (!box.width) return;
+        const unit = box.width / BOX_WIDTH;
+        const horizon =
+          box.bottom -
+          this.getBoundingClientRect().top -
+          (GROUND_INSET + CAR_WIDTH * CURVE_LIFT) * unit;
+        this.style.setProperty('--horizon', `${horizon}px`);
+        this.style.setProperty('--car', `${CAR_WIDTH * unit}px`);
+      };
+      // Anything resizing in here can move the car, such as a heading rewrapping.
+      this.observer = new ResizeObserver(measure);
+      this.observer.observe(this);
+      for (const element of this.querySelectorAll('*')) {
+        if (!element.closest('.backdrop') && !element.parentElement?.closest('pig-car')) {
+          this.observer.observe(element);
+        }
+      }
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+
+  if (!customElements.get('studio-backdrop')) {
+    customElements.define('studio-backdrop', StudioBackdrop);
+  }
+</script>

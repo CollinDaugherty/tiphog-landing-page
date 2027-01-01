@@ -6,9 +6,11 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** The home page has its own links, so it turns this off. */
+  footer?: boolean;
 }
 
-const { title = site.title, description = site.description } = Astro.props;
+const { title = site.title, description = site.description, footer = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = site.ogImage ? new URL(site.ogImage, Astro.site) : null;
 ---
@@ -34,6 +36,6 @@ const ogImage = site.ogImage ? new URL(site.ogImage, Astro.site) : null;
   </head>
   <body>
     <slot />
-    <Footer />
+    {footer && <Footer />}
   </body>
 </html>

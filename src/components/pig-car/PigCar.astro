@@ -1,0 +1,594 @@
+---
+/**
+ * The TipHog pig car, ported from PigCarView.swift. The coin drops into the roof slot,
+ * a click or tap tosses it and floats a tip amount up, and the car blinks and rocks on
+ * its suspension while it sits.
+ *
+ * Everything is placed in the app icon's 3200 x 3200 units. `--u` is one of those
+ * units in CSS pixels, so the whole car scales from `width`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import body from './images/body.webp';
+import bumper from './images/bumper.webp';
+import coin from './images/coin.webp';
+import eyes from './images/eyes.webp';
+import nose from './images/nose.webp';
+import tires from './images/tires.webp';
+import windshield from './images/windshield.webp';
+
+interface Props extends HTMLAttributes<'div'> {
+  /** The width of the car's body, as any CSS length. Sharp on 2x screens up to 450px. */
+  width?: string;
+  /** Milliseconds to wait before the coin drops in. Leave out to start with the coin
+   *  already in the slot. */
+  dropDelay?: number;
+  /** The color of the shadow under the car: a dark shade of the floor. */
+  shadow?: string;
+  /** Whether a tip amount floats up when a tossed coin lands. */
+  tips?: boolean;
+  /** Whether the car now and then leans on its suspension. */
+  rocks?: boolean;
+}
+
+const {
+  width = 'min(80vw, 440px)',
+  dropDelay,
+  shadow = 'rgb(10 84 64)',
+  tips = true,
+  rocks = true,
+  style,
+  ...rest
+} = Astro.props;
+
+/** The part of the icon's canvas this element covers. The coin flies out the top. */
+const view = { x: 298.7, y: 400.7, width: 2611.4, height: 2534.2 };
+const viewBox = `${view.x} ${view.y} ${view.width} ${view.height}`;
+const sockets = [
+  { cx: 883.4, cy: 1942.5, half: { x: 298.7, width: 1305.9 } },
+  { cx: 2325.9, cy: 1942.5, half: { x: 1604.6, width: 1305.5 } },
+];
+const id = `pig-${Math.random().toString(36).slice(2, 8)}`;
+
+const place = (x: number, y: number, w: number, h: number) =>
+  `left: calc(var(--u) * ${(x - view.x).toFixed(1)}); top: calc(var(--u) * ${(y - view.y).toFixed(1)}); ` +
+  `width: calc(var(--u) * ${w}); height: calc(var(--u) * ${h})`;
+---
+
+<pig-car
+  {...rest}
+  aria-hidden="true"
+  data-drop={dropDelay}
+  data-tips={tips ? '' : undefined}
+  data-rocks={rocks ? '' : undefined}
+  style={[
+    `--car-width: ${width}`,
+    `--shadow: ${shadow}`,
+    `--body: url("${body.src}")`,
+    `--bumper: url("${bumper.src}")`,
+    style,
+  ].filter(Boolean).join('; ')}
+>
+  <div class="bounce">
+    <i style={`${place(480, 2480, 2250, 520)}; --blur: 140; opacity: 0.7`}></i>
+    <i style={`${place(820, 2560, 1560, 280)}; --blur: 80`}></i>
+  </div>
+
+  <div class="shadow">
+    <i style={`${place(560, 2470, 2090, 330)}; --blur: 60; opacity: 0.6`}></i>
+    <i style={`${place(820, 2380, 1570, 360)}; --blur: 36; opacity: 0.75`}></i>
+    <i style={`${place(760, 2655, 1690, 90)}; --blur: 24; opacity: 0.55`}></i>
+    {[650, 2160].map((x) => (
+      <>
+        <i style={`${place(x, 2668, 400, 70)}; --blur: 18`}></i>
+        <i class="core" style={`${place(x + 60, 2683, 280, 40)}; --blur: 10`}></i>
+      </>
+    ))}
+  </div>
+
+  <img src={tires.src} alt="" draggable="false" style={place(548.3, 1906.6, 2114.1, 796.4)} />
+
+  <div class="rock">
+    <div class="squash">
+      <img src={body.src} alt="" draggable="false" style={place(472.6, 639.9, 2263.9, 1939.9)} />
+      <img src={bumper.src} alt="" draggable="false" style={place(473, 1924.7, 2264.1, 654.8)} />
+      <img src={nose.src} alt="" draggable="false" style={place(1085.1, 1712.7, 1036, 755.7)} />
+
+      {/* Each eye is its own copy of the art, clipped to its half of the face, so it
+          can squish around its own center. Its lid is cut from the body art. */}
+      <svg viewBox={viewBox}>
+        <defs>
+          <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="15.5" />
+          </filter>
+          {sockets.map(({ cx, cy, half }, i) => (
+            <>
+              <clipPath id={`${id}-half-${i}`}>
+                <rect x={half.x} y={view.y} width={half.width} height={view.height} />
+              </clipPath>
+              <clipPath id={`${id}-socket-${i}`}><circle cx={cx} cy={cy} r="155" /></clipPath>
+              <clipPath id={`${id}-lid-${i}`}>
+                <circle class="lid-shape" cx={cx} cy={cy - 465} r="310" />
+              </clipPath>
+            </>
+          ))}
+        </defs>
+        {sockets.map(({ cx, cy }, i) => (
+          <g class="eye" data-cx={cx} data-cy={cy}>
+            <g clip-path={`url(#${id}-half-${i})`}>
+              <image href={eyes.src} x="632.1" y="1698.7" width="1945" height="509.8" preserveAspectRatio="none" />
+            </g>
+            <g class="lid" clip-path={`url(#${id}-socket-${i})`} style="display: none">
+              <g clip-path={`url(#${id}-lid-${i})`}>
+                <image href={body.src} x="472.6" y="639.9" width="2263.9" height="1939.9" preserveAspectRatio="none" />
+                <circle cx={cx} cy={cy + 18.6} r="155" fill="none" stroke="rgb(107 31 51 / 0.35)" stroke-width="49.6" filter={`url(#${id}-soft)`} />
+              </g>
+              <path class="lid-edge" d={`M${cx - 310} ${cy - 465}a310 310 0 0 0 620 0v-18a310 310 0 0 1 -620 0z`} fill="rgb(184 69 97 / 0.75)" />
+            </g>
+          </g>
+        ))}
+      </svg>
+
+      <img src={windshield.src} alt="" draggable="false" style={place(820.1, 972.7, 1568, 639.7)} />
+
+      <svg class="light warm" viewBox={viewBox}>
+        <linearGradient id={`${id}-warm`} gradientUnits="userSpaceOnUse" x1="2740" y1="640" x2="1500" y2="1900">
+          <stop stop-color="rgb(255 209 128)" stop-opacity="0.6" />
+          <stop offset="1" stop-color="rgb(255 209 128)" stop-opacity="0" />
+        </linearGradient>
+        <rect x={view.x} y={view.y} width={view.width} height={view.height} fill={`url(#${id}-warm)`} />
+      </svg>
+      <svg class="light shade" viewBox={viewBox}>
+        <linearGradient id={`${id}-shade`} gradientUnits="userSpaceOnUse" x1="1700" y1="1600" x2="470" y2="2600">
+          <stop stop-color="rgb(51 31 56)" stop-opacity="0" />
+          <stop offset="1" stop-color="rgb(51 31 56)" stop-opacity="0.2" />
+        </linearGradient>
+        <rect x={view.x} y={view.y} width={view.width} height={view.height} fill={`url(#${id}-shade)`} />
+      </svg>
+
+      {/* Ends at the slot line, so the coin looks like it goes into the car. */}
+      <div class="slot">
+        <div class="flight" style={place(1239.6, 400.7, 739.9, 760.9)}>
+          <img class="coin" src={coin.src} alt="" draggable="false" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tips"></div>
+  <noscript><style is:inline>pig-car .flight { opacity: 1 !important; }</style></noscript>
+</pig-car>
+
+<style>
+  /* No z-index, opacity, filter or transform here: any of them would stop the pink
+     glow blending with the backdrop behind the car. */
+  pig-car {
+    --u: calc(var(--car-width) / 2263.9);
+    display: block;
+    flex-shrink: 0;
+    position: relative;
+    width: calc(var(--u) * 2611.4);
+    height: calc(var(--u) * 2534.2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  pig-car :is(div, img, svg, i) {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+
+  .bounce,
+  .shadow,
+  .rock,
+  .squash,
+  .tips,
+  svg {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  svg {
+    overflow: visible;
+  }
+
+  img {
+    max-width: none;
+  }
+
+  i {
+    border-radius: 50%;
+    background: var(--shadow);
+    filter: blur(calc(var(--u) * var(--blur)));
+  }
+
+  .core {
+    background: color-mix(in oklab, var(--shadow), black);
+    opacity: 0.9;
+  }
+
+  /* Pink light off the car's body onto the floor. Overlay warms the green toward pink;
+     plain pink over green would turn gray. */
+  .bounce {
+    opacity: 0.6;
+    mix-blend-mode: overlay;
+  }
+
+  .bounce i {
+    background: rgb(255 128 153);
+  }
+
+  /* Around the middle of the body, at the height of the axles. */
+  .rock {
+    transform-origin: calc(var(--u) * 1305.85) calc(var(--u) * 1899.3);
+  }
+
+  /* Down onto the tires. */
+  .squash {
+    transform-origin: 50% calc(var(--u) * 2179.1);
+  }
+
+  /* Clipped to the outline of the body and bumper. */
+  .light {
+    --at: calc(var(--u) * 173.9) calc(var(--u) * 239.2), calc(var(--u) * 174.3) calc(var(--u) * 1524);
+    --size: calc(var(--u) * 2263.9) calc(var(--u) * 1939.9), calc(var(--u) * 2264.1) calc(var(--u) * 654.8);
+    -webkit-mask: var(--body), var(--bumper);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: var(--at);
+    -webkit-mask-size: var(--size);
+    mask: var(--body), var(--bumper);
+    mask-repeat: no-repeat;
+    mask-position: var(--at);
+    mask-size: var(--size);
+  }
+
+  .warm {
+    mix-blend-mode: soft-light;
+  }
+
+  .shade {
+    mix-blend-mode: multiply;
+  }
+
+  .slot {
+    inset: 0 0 auto;
+    height: calc(var(--u) * 420.3);
+    clip-path: inset(-10000px -10000px 0);
+  }
+
+  .coin {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Hidden until it drops in. */
+  pig-car[data-drop]:not([data-landed]) .flight {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    pig-car {
+      cursor: auto;
+    }
+
+    pig-car[data-drop]:not([data-landed]) .flight {
+      opacity: 1;
+    }
+  }
+
+  /* Added by the script, so Astro's scoping can't reach it. */
+  .tips :global(span) {
+    position: absolute;
+    left: calc(var(--u) * 1310.85);
+    top: calc(var(--u) * -80);
+    translate: -50% -50%;
+    font-family: system-ui, sans-serif;
+    font-size: calc(var(--u) * 180);
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    color: color-mix(in oklab, white, #32c89b 20%);
+    text-shadow: 0 0.04em 0.16em rgb(0 0 0 / 0.18);
+  }
+</style>
+
+<script>
+  import {
+    Track, cubic, easeIn, easeInOut, easeOut, gravity, play, spring,
+  } from './motion';
+
+  // All distances are in the icon's units and all times in seconds, as in the app.
+  const BOX_WIDTH = 2611.4;
+  const COIN_WIDTH = 739.9;
+  const COIN_HEIGHT = 760.9;
+  const LAUNCH = 0.08;
+  /** How long before the coin lands a tap can start the next toss. */
+  const TAP_LEAD = 0.1;
+  const BLINK_GAP = 0.6;
+  const ROCK_ANGLE = 0.8;
+  const ROCK_CROSS_CHANCE = 0.1;
+  const ROCK_CROSS_TIME = 0.8;
+  const COIN_ROLL = 3.5;
+  const COIN_ROLL_DELAY = 0.15;
+  const TIP_RISE = 500;
+  const TIP_LIFETIME = 0.9;
+
+  const smooth = spring(0.5, 0);
+  const landingSpring = spring(0.5, 0.35);
+  const rockSpring = spring(0.7, 0.45);
+  const rollSpring = spring(0.6, 0.6);
+  const eyeSpring = spring(0.5, 0.3);
+  const tipSpring = spring(0.2, 0.45);
+
+  interface Flight {
+    startY: number;
+    peakY: number;
+    rise: number;
+    fall: number;
+    spin: number;
+    windup: number;
+    crouch: number;
+    stretch: number;
+  }
+
+  const TOSS: Flight = {
+    startY: 0, peakY: -1240, rise: 0.42, fall: 0.42, spin: 720,
+    windup: 0.1, crouch: 0.94, stretch: 1.03,
+  };
+
+  const now = () => performance.now() / 1000;
+  const between = (low: number, high: number) => low + Math.random() * (high - low);
+
+  /** A believable delivery tip: mostly a few dollars, now and then a good one. */
+  function randomTip(): string {
+    const roll = Math.random();
+    const whole = (low: number, high: number) => Math.floor(between(low, high + 1));
+    const dollars = roll < 0.92 ? whole(3, 9) : roll < 0.99 ? whole(10, 15) : whole(18, 25);
+    const cents = [0, 0, 0, 25, 50, 50, 75][Math.floor(Math.random() * 7)];
+    return `+$${dollars}.${String(cents).padStart(2, '0')}`;
+  }
+
+  class PigCar extends HTMLElement {
+    private reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    private cleanup?: AbortController;
+    private running = new Map<string, Animation>();
+    private visible = false;
+    private coinShown = false;
+    private landsAt = 0;
+    private landing = 0;
+    private lastBlink = -Infinity;
+    private blinkFrame = 0;
+    private squash = { track: new Track(1), start: 0 };
+    private rock = { angle: new Track(0), roll: new Track(0), start: 0, endsAt: 0 };
+    private lastRockSide = -1;
+
+    connectedCallback() {
+      this.cleanup = new AbortController();
+      const { signal } = this.cleanup;
+      this.coinShown = this.dataset.drop === undefined;
+      this.addEventListener('click', () => this.toss(), { signal });
+
+      let introduced = false;
+      const observer = new IntersectionObserver(([entry]) => {
+        this.visible = entry.isIntersecting;
+        if (this.visible && !introduced) {
+          introduced = true;
+          if (!this.coinShown) void this.dropIn(signal);
+        }
+      }, { threshold: 0.3 });
+      observer.observe(this);
+      signal.addEventListener('abort', () => observer.disconnect());
+
+      void this.blinkNowAndThen(signal);
+      if (this.dataset.rocks !== undefined) void this.rockNowAndThen(signal);
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.abort();
+      clearTimeout(this.landing);
+      cancelAnimationFrame(this.blinkFrame);
+      for (const animation of this.running.values()) animation.cancel();
+      this.running.clear();
+    }
+
+    private piece(name: string): HTMLElement {
+      return this.querySelector<HTMLElement>(`.${name}`)!;
+    }
+
+    /** One of the icon's units, in CSS pixels. */
+    private get unit() {
+      return this.offsetWidth / BOX_WIDTH;
+    }
+
+    /** Whether idle movement should run: on screen, and nothing in the air. */
+    private get idle() {
+      return this.visible && !document.hidden && !this.reduced.matches && now() >= this.landsAt;
+    }
+
+    private run(name: string, tracks: Track[], style: (...values: number[]) => Keyframe) {
+      const next = play(this.piece(name), tracks, style);
+      this.running.get(name)?.cancel();
+      this.running.set(name, next);
+    }
+
+    private wait(seconds: number, signal: AbortSignal): Promise<void> {
+      return new Promise((resolve) => {
+        const timer = setTimeout(resolve, seconds * 1000);
+        signal.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true });
+      });
+    }
+
+    // Coin
+
+    private async dropIn(signal: AbortSignal) {
+      // Wait for the art, so the coin never lands on a car that isn't there yet.
+      await Promise.allSettled([...this.querySelectorAll('img')].map((image) => image.decode()));
+      await this.wait(Number(this.dataset.drop) / 1000, signal);
+      if (signal.aborted) return;
+      if (!this.reduced.matches) {
+        // From the coin's resting spot to just past the top of the section.
+        const top = (this.closest('studio-backdrop') ?? document.body).getBoundingClientRect().top;
+        const above = Math.max(0, this.getBoundingClientRect().top - Math.max(0, top));
+        const distance = above + COIN_HEIGHT * this.unit + 20;
+        const fall = Math.min(0.45, Math.max(0.25, Math.sqrt((2 * distance) / 7000)));
+        const startY = -distance / this.unit;
+        this.launch({ startY, peakY: startY, rise: 0, fall, spin: 0, windup: 0, crouch: 1, stretch: 1 }, false);
+      }
+      this.coinShown = true;
+      this.dataset.landed = '';
+    }
+
+    private toss() {
+      if (!this.coinShown || this.reduced.matches || now() < this.landsAt - TAP_LEAD) return;
+      // A tap mid-lean settles the car back to level.
+      if (now() < this.rock.endsAt) this.settle();
+      if (now() - this.lastBlink > BLINK_GAP) this.blink();
+      this.launch(TOSS, this.dataset.tips !== undefined);
+    }
+
+    private launch(flight: Flight, tip: boolean) {
+      const { startY, peakY, rise, fall, spin, windup, crouch, stretch } = flight;
+      const unit = this.unit;
+      const air = windup + rise + fall;
+
+      const height = new Track(startY).hold(windup).move(peakY, rise, easeOut).move(0, fall, gravity)
+        .move(-35, 0.08, easeOut).move(0, 0.09, easeIn);
+      const turn = new Track(0).hold(windup).move(spin, rise + fall, easeInOut);
+      this.run('flight', [height, turn], (y, degrees) => ({
+        // A flip as a squeeze to edge-on and back, so the face never shows mirrored.
+        transform: `translateY(${y * unit}px) scaleX(${Math.max(0.08, Math.abs(Math.cos((degrees * Math.PI) / 180)))})`,
+      }));
+
+      // Crouches, springs up as the coin leaves, then gives a little as it lands.
+      const squash = new Track(this.squash.track.at(now() - this.squash.start))
+        .move(crouch, windup, easeOut).move(stretch, LAUNCH, easeOut)
+        .spring(1, rise + fall - LAUNCH, smooth)
+        .move(0.955, 0.07, easeOut).spring(1, 0.5, landingSpring);
+      this.squash = { track: squash, start: now() };
+      this.run('squash', [squash], (s) => ({ transform: `scale(${1 + (1 - s) * 0.4}, ${s})` }));
+
+      this.landsAt = now() + air;
+      clearTimeout(this.landing);
+      this.landing = window.setTimeout(() => {
+        this.blink();
+        if (tip) this.showTip();
+      }, air * 1000);
+    }
+
+    private showTip() {
+      const label = document.createElement('span');
+      label.textContent = randomTip();
+      this.piece('tips').append(label);
+      const size = new Track(0.5).spring(1, TIP_LIFETIME, tipSpring);
+      const shown = new Track(0).move(1, 0.1).hold(TIP_LIFETIME - 0.27).move(0, 0.15, easeIn).hold(0.02);
+      const rise = new Track(0).move(-TIP_RISE * this.unit, TIP_LIFETIME, easeOut);
+      play(label, [size, shown, rise], (scale, opacity, y) => ({
+        transform: `translateY(${y}px) scale(${scale})`, opacity,
+      })).finished.catch(() => {}).finally(() => label.remove());
+    }
+
+    // Blinking
+
+    private blink() {
+      this.lastBlink = now();
+      cancelAnimationFrame(this.blinkFrame);
+      const lid = new Track(0).move(0.95, 0.07, cubic).hold(0.05).move(0, 0.11, cubic);
+      const squish = new Track(0).move(1, 0.07, cubic).hold(0.05).spring(0, 0.3, eyeSpring);
+      const eyes = [...this.querySelectorAll<SVGGElement>('.eye')];
+      const lids = this.querySelectorAll<SVGGElement>('.lid');
+      const moving = this.querySelectorAll('.lid-shape, .lid-edge');
+      const start = now();
+
+      const draw = () => {
+        const time = now() - start;
+        const done = time >= squish.duration;
+        const closed = lid.at(time);
+        const amount = done ? 0 : squish.at(time);
+        for (const element of lids) element.style.display = closed > 0.005 ? '' : 'none';
+        for (const element of moving) {
+          element.setAttribute('transform', `translate(0 ${310 * 1.15 * closed})`);
+        }
+        for (const eye of eyes) {
+          const { cx, cy } = eye.dataset;
+          eye.setAttribute('transform',
+            `translate(${cx} ${cy}) scale(${1 + 0.02 * amount} ${1 - 0.02 * amount}) translate(-${cx} -${cy})`);
+        }
+        if (!done) this.blinkFrame = requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    /** Blinks every 3 to 6 seconds, sometimes twice in a row. */
+    private async blinkNowAndThen(signal: AbortSignal) {
+      while (!signal.aborted) {
+        await this.wait(between(3, 6), signal);
+        if (signal.aborted || !this.idle) continue;
+        this.blink();
+        if (Math.random() < 0.15) {
+          await this.wait(0.3, signal);
+          if (!signal.aborted) this.blink();
+        }
+      }
+    }
+
+    // Rocking
+
+    /** Leans every 12 to 20 seconds, the opposite way from last time. About 1 time in
+     *  10 it then leans straight over to the other side before settling. */
+    private async rockNowAndThen(signal: AbortSignal) {
+      while (!signal.aborted) {
+        await this.wait(between(12, 20), signal);
+        if (signal.aborted || !this.idle || !this.coinShown) continue;
+        this.lean();
+      }
+    }
+
+    private lean() {
+      const side = -this.lastRockSide;
+      const hold = between(3, 6);
+      const crosses = Math.random() < ROCK_CROSS_CHANCE;
+      const crossHold = between(3, 6);
+      this.lastRockSide = crosses ? -side : side;
+
+      const angle = new Track(0).move(side * ROCK_ANGLE, 0.45, cubic).hold(hold);
+      // The coin is a little loose in the slot, and rolls downhill a beat later.
+      const roll = new Track(0).hold(COIN_ROLL_DELAY)
+        .spring(side * COIN_ROLL, 0.9, rollSpring).hold(hold - 0.45);
+      if (crosses) {
+        angle.move(-side * ROCK_ANGLE, ROCK_CROSS_TIME, cubic).hold(crossHold);
+        roll.spring(-side * COIN_ROLL, 0.9, rollSpring).hold(ROCK_CROSS_TIME + crossHold - 0.9);
+      }
+      angle.spring(0, 1.4, rockSpring);
+      roll.spring(0, 1.2, rollSpring);
+      this.playRock(angle, roll);
+    }
+
+    /** Back to level from wherever the lean is, swinging a little past it. */
+    private settle() {
+      const time = now() - this.rock.start;
+      const angle = this.rock.angle.at(time);
+      this.playRock(
+        new Track(angle).move((angle >= 0 ? -1 : 1) * ROCK_ANGLE * 0.25, 0.3, cubic).spring(0, 0.8, rockSpring),
+        new Track(this.rock.roll.at(time)).spring(0, 1.2, rollSpring),
+      );
+      this.rock.endsAt = 0;
+    }
+
+    private playRock(angle: Track, roll: Track) {
+      const start = now();
+      this.rock = { angle, roll, start, endsAt: start + angle.duration };
+      this.run('rock', [angle], (degrees) => ({ transform: `rotate(${degrees}deg)` }));
+      // Rolling without slipping: the distance is the turn times the radius.
+      const radius = (COIN_WIDTH / 2) * this.unit;
+      this.run('coin', [roll], (degrees) => ({
+        transform: `translateX(${((degrees * Math.PI) / 180) * radius}px) rotate(${degrees}deg)`,
+      }));
+    }
+  }
+
+  if (!customElements.get('pig-car')) customElements.define('pig-car', PigCar);
+</script>

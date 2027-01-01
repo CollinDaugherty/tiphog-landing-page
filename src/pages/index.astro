@@ -1,273 +1,119 @@
 ---
 import Base from '../layouts/Base.astro';
-import AppIcon from '../components/AppIcon.astro';
+import PigCar from '../components/pig-car/PigCar.astro';
+import StudioBackdrop from '../components/pig-car/StudioBackdrop.astro';
 import StoreBadge from '../components/StoreBadge.astro';
 import { site } from '../config';
-
-// Placeholders stand in until real screenshots are added to config.
-const shots = site.screenshots.length > 0 ? site.screenshots : [null, null, null];
-
-const featureIcons: Record<string, string> = {
-  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/>',
-  pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
-  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
-};
 ---
 
-<Base>
+<Base footer={false}>
   <main>
-    <section class="hero wrap">
+    <StudioBackdrop class="hero">
       <div class="copy">
-        <div class="name">
-          <AppIcon size={72} />
-          <span>{site.name}</span>
-        </div>
-        <h1>Log.<br />Analyze.<br /><span>Earn More.</span></h1>
-        <p class="lede">{site.description}</p>
-        <div class="get">
-          <StoreBadge />
-          <div class="meta">
-            <span>{site.priceLine}</span>
-            {
-              site.rating && (
-                <span class="rating">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFB103" aria-hidden="true">
-                    <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" />
-                  </svg>
-                  {site.rating.value.toFixed(1)} ({site.rating.count.toLocaleString('en-US')} ratings)
-                </span>
-              )
-            }
-          </div>
-        </div>
+        <h1>{site.name}</h1>
+        <p class="lede">{site.tagline}</p>
+        {/* Hangs the title's crossbar to the left, so the stem of its T lines up with the L
+            in the tagline, in whatever font the device uses. Inline so it runs before the
+            first paint. */}
+        <script is:inline>
+          (() => {
+            const copy = document.currentScript.parentElement;
+            const title = copy.querySelector('h1');
+            const tagline = copy.querySelector('.lede');
+            const SIZE = 200;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = SIZE * 1.5;
+            const pen = canvas.getContext('2d', { willReadFrequently: true });
+            /** Where a letter's stem starts, as a share of the font size. Read from one row
+             *  of pixels a third of the way up the letter, below the T's crossbar. */
+            const stem = (el, usual) => {
+              const css = getComputedStyle(el);
+              pen.clearRect(0, 0, canvas.width, canvas.height);
+              pen.font = `${css.fontWeight} ${SIZE}px ${css.fontFamily}`;
+              pen.fillText(el.textContent.trim()[0], 0, SIZE);
+              const row = pen.getImageData(0, SIZE * 0.75, SIZE, 1).data;
+              let x = 0;
+              while (x < SIZE && row[x * 4 + 3] < 128) x++;
+              // Some privacy settings scramble canvas pixels, so ignore an unlikely answer.
+              return Math.abs(x / SIZE - usual) < 0.12 ? x / SIZE : usual;
+            };
+            const t = stem(title, 0.23);
+            const l = stem(tagline, 0.07);
+            const size = (el) => parseFloat(getComputedStyle(el).fontSize);
+            const align = () => {
+              const centered = matchMedia('(max-width: 760px)').matches;
+              title.style.marginLeft = centered ? '' : `${l * size(tagline) - t * size(title)}px`;
+            };
+            align();
+            addEventListener('resize', align);
+          })();
+        </script>
       </div>
-
-      <div class="shots">
-        {
-          shots.slice(0, 3).map((src, i) => (
-            <div class={`shot shot-${i + 1}`}>
-              {src ? <img src={src} alt={`${site.name} screenshot ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} /> : <span>Screenshot {i + 1}</span>}
-            </div>
-          ))
-        }
+      <div class="car">
+        <PigCar width="var(--w)" dropDelay={200} />
       </div>
-    </section>
-
-    {
-      site.showFeatures && (
-        <section class="features wrap">
-          <ul>
-            {site.features.map((f) => (
-              <li>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={featureIcons[f.icon]} />
-                <div>
-                  <strong>{f.title}</strong>
-                  <span>{f.body}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+      <div class="get">
+        <StoreBadge />
+        <span>{site.priceLine}</span>
+      </div>
+      <nav>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href={`mailto:${site.supportEmail}`}>Support</a>
+      </nav>
+    </StudioBackdrop>
   </main>
 </Base>
 
 <style>
   .hero {
-    padding-block: 72px 56px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 56px;
+    --w: min(36vw, 450px, 58svh);
+    --content: min(100% - 64px, 1120px);
+    min-height: 100svh;
+    display: grid;
+    grid-template: 1fr auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 24px calc((100% - var(--content)) / 2);
+    color: #fff;
   }
+  /* Widened to the right so the lights, which sit at its middle, center on the car. */
+  .hero :global(.backdrop) { right: calc(var(--content) / -2 - 20px); }
 
-  .copy {
-    flex: 999 1 440px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-
-  .name {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--brand-ink);
-  }
-
+  .copy { grid-area: 2 / 1; }
   h1 {
     margin: 0;
-    font-size: clamp(52px, 7vw, 80px);
-    line-height: 0.95;
+    font-size: clamp(80px, 11vw, 156px);
     font-weight: 800;
+    line-height: 1;
     letter-spacing: -0.03em;
+    text-shadow: 0 3px 16px rgb(10 84 64 / 0.3);
   }
-  h1 span {
-    color: var(--brand-ink);
-  }
+  .lede { margin: 16px 0 0; max-width: 17em; text-wrap: balance; font-size: clamp(22px, 2.1vw, 28px); font-weight: 600; line-height: 1.35; color: #0b2a21; }
 
-  .lede {
-    margin: 0;
-    max-width: 460px;
-    font-size: 20px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
+  .car { grid-area: 1 / 2 / 5 / 3; align-self: center; justify-self: center; padding-top: calc(var(--w) * 0.12); }
 
-  .get {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
+  .get { grid-area: 3 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 28px; font-size: 15px; font-weight: 600; }
+  .get span { color: #0b2a21; }
+  .get :global(.badge) { background: #0b2a21; color: #fff; text-shadow: none; }
 
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    font-size: 15px;
-    color: var(--faint);
-  }
-
-  .rating {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  /* Screenshots: fanned on wide screens, a swipeable row on phones. */
-
-  .shots {
-    flex: 1 1 420px;
-    position: relative;
-    max-width: 440px;
-    height: 560px;
-    margin-inline: auto;
-  }
-
-  .shot {
-    position: absolute;
-    overflow: hidden;
-    border-radius: 30px;
-    background: var(--shot-2);
-    box-shadow: 0 20px 40px rgba(16, 35, 28, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--faint);
-    font-size: 14px;
-  }
-  .shot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .shot-1 {
-    z-index: 2;
-    left: 50%;
-    top: 0;
-    width: 250px;
-    height: 541px;
-    margin-left: -125px;
-    border-radius: 36px;
-    background: var(--shot-1);
-    box-shadow: 0 28px 56px rgba(16, 35, 28, 0.22);
-  }
-  .shot-2 {
-    left: 0;
-    top: 48px;
-    width: 210px;
-    height: 455px;
-    transform: rotate(-6deg);
-  }
-  .shot-3 {
-    right: 0;
-    top: 48px;
-    width: 210px;
-    height: 455px;
-    transform: rotate(6deg);
-  }
+  nav { grid-area: 5 / 1 / 6 / 3; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; }
+  nav a { padding-block: 6px; color: #0b2a21; text-decoration: none; }
+  nav a:hover { color: #0b2a21; text-decoration: underline; }
 
   @media (max-width: 760px) {
     .hero {
-      padding-block: 32px 24px;
-      gap: 32px;
-    }
-    .copy {
-      gap: 22px;
-    }
-    .name {
-      font-size: 24px;
-    }
-    .lede {
-      font-size: 18px;
-    }
-
-    .shots {
-      flex-basis: 100%;
-      max-width: none;
-      height: auto;
-      margin-inline: -24px;
-      padding: 8px 24px 28px;
+      --w: max(180px, min(72vw, 34svh));
       display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 20px 8px;
+      text-align: center;
     }
-    .shot,
-    .shot-1,
-    .shot-2,
-    .shot-3 {
-      position: static;
-      flex: none;
-      width: 220px;
-      height: 476px;
-      margin: 0;
-      transform: none;
-      border-radius: 30px;
-      scroll-snap-align: start;
-    }
-  }
-
-  .features {
-    padding-block: 8px 56px;
-  }
-  .features ul {
-    margin: 0;
-    padding: 40px 0 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 32px;
-  }
-  .features li {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .features svg {
-    flex: none;
-    margin-top: 2px;
-    color: var(--brand-ink);
-  }
-  .features li div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .features strong {
-    font-size: 17px;
-  }
-  .features span {
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--faint);
+    .hero :global(.backdrop) { right: 0; }
+    h1 { font-size: clamp(72px, 24vw, 120px); }
+    .lede { margin-top: 6px; font-size: 20px; line-height: 1.25; }
+    .car { margin-block: auto; padding-top: calc(var(--w) * 0.24); }
+    .get { align-items: center; gap: 6px; margin-top: 8px; color: #0b2a21; }
+    nav { justify-content: center; margin-top: 6px; gap: 0 18px; }
   }
 </style>

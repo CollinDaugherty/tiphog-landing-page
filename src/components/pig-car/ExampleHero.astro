@@ -1,0 +1,47 @@
+---
+/** The app's welcome screen as a page hero. A starting point: copy what you need. */
+import PigCar from './PigCar.astro';
+import StudioBackdrop from './StudioBackdrop.astro';
+---
+
+<StudioBackdrop class="hero">
+  <h1>TipHog</h1>
+  <p>Log your tips, track patterns, and earn smarter.</p>
+  <PigCar width="min(80vw, 440px, 52svh)" dropDelay={200} />
+</StudioBackdrop>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100svh;
+    padding: 32px 0 48px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    text-align: center;
+    color: white;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(72px, 24vw, 128px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.016em;
+    text-shadow: 0 3px 16px rgb(10 84 64 / 0.35);
+  }
+
+  p {
+    margin: 4px 32px 24px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 0.85);
+    text-shadow: 0 1.5px 8px rgb(10 84 64 / 0.3);
+  }
+
+  .hero :global(pig-car) {
+    margin-block: auto;
+  }
+</style>

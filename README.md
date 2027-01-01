@@ -10,13 +10,13 @@ npm run build    # outputs dist/
 
 ## What to edit
 
-- `src/config.ts`: App Store ID, price line, icon, screenshots, rating, support email, owner name.
+- `src/config.ts`: tagline, App Store ID, price line, icon, support email, owner name.
 - `src/pages/privacy.md` and `src/pages/terms.md`: legal text. Update `updated` in the front matter when you change them.
-- `public/`: icon, Open Graph image, and `screenshots/`.
+- `public/`: icon and Open Graph image.
 
 ## Before launch
 
-1. Set `site` in `astro.config.mjs` to the real domain, and add `public/CNAME` containing that domain.
+1. Connect `tiphog.app` in the repo's Settings > Pages and in DNS. No `CNAME` file is needed when deploying through Actions.
 2. Fill in every `[bracketed]` placeholder in the legal pages and `config.ts`.
 3. Set `appStoreId` once the app has one. That turns the badge into a link and adds the Smart App Banner.
 4. Replace the badge text in `src/components/StoreBadge.astro` with Apple's official badge SVG.
